@@ -13,7 +13,7 @@ INTENTS = ["question", "refund", "refund_exception", "mfa_reset", "urgent", "wan
            "legal_threat", "delete_account", "disputes_answer", "other_company", "resolved", "unclear"]
 CATEGORIES = ["billing", "api", "compliance", "access", "other"]
 MOODS = ["green", "yellow", "red"]
-SIGNS = ["none", "leaving", "repeat_contact", "workarounds", "pressure", "exception"]
+SIGNS = ["none", "canceling", "leaving", "repeat_contact", "workarounds", "pressure", "exception"]
 DEFAULT_MODEL = "openai/gpt-6-luna"
 
 TRIAGE_PROMPT = f"""Sort a customer message for Pingwell, a business texting product.
@@ -52,8 +52,10 @@ if that person has actually been using the account.
 mood: green is calm, yellow is frustrated or worried, red is angry or threatening to leave
 
 sign: a quiet warning that a person should follow up, even if they are polite. Most messages have none.
+canceling: says they want to cancel their plan or subscription, asks how to, or tells us why they are
+canceling. A contact, campaign or appointment being canceled is not this
 leaving: hints they may not stay, such as weighing up competitors or checking when their contract ends.
-A plain order to cancel, or a question about price or budget alone, is not a hint
+A question about price or budget alone is not a hint
 repeat_contact: says they have had to come back about the same thing, or keep being passed around.
 A new question after a good answer is not this
 workarounds: says they keep being given workarounds instead of a fix

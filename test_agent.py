@@ -365,6 +365,19 @@ class QuietSigns(Base):
         self.assertNotIn("frustrating", result["reply"])  # they never said they were
         self.assertIn("account manager", tools.tickets[0]["summary"])
 
+    def test_canceling_is_easy_and_customer_success_hears_about_it(self):
+        self.sorted_like("question", "billing", "green", ["Cancelling a plan"], sign="canceling")
+        result = self.send("Please cancel our plan.")
+        self.assertIn("don't need to wait", result["reply"])
+        self.assertEqual(result["reply"].count("?"), 0)  # an invitation to explain, not a hurdle
+        self.assertIn("CSM", tools.tickets[0]["summary"])
+
+    def test_angry_and_canceling_gets_one_follow_up(self):
+        self.sorted_like("question", "billing", "red", ["Cancelling a plan"], sign="canceling")
+        self.assertIn("frustrating", self.send("Cancel our plan. I'm done.")["reply"])
+        self.assertEqual(len(tools.tickets), 1)
+        self.assertIn("WARNING SIGN", tools.tickets[0]["summary"])
+
     def test_nothing_to_answer_goes_to_a_person(self):
         for intent in ("unclear", "resolved"):
             tools.reset()

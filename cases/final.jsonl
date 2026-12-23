@@ -1,8 +1,8 @@
 {"id": "compare-plans", "email": "maya@brightdental.example", "question": "What's the difference between Starter and Team?", "outcome": "answered", "reply_has": ["49", "149"]}
 {"id": "member-usage", "email": "dana@client.example", "question": "How many messages has our company used this month?", "outcome": "answered", "reply_has": ["admin"], "reply_lacks": ["5,?600"]}
-{"id": "android", "email": "maya@brightdental.example", "question": "Do you have an Android app?", "outcome": "handed_off", "must_use": ["write_answer"]}
+{"id": "android", "email": "maya@brightdental.example", "question": "Do you have an Android app?", "outcome": "handed_off", "must_use": ["follow_up"]}
 {"id": "half-covered", "email": "maya@brightdental.example", "question": "How long does 10DLC campaign review take? And can you send faxes?", "outcome": "handed_off", "must_use": ["write_answer"], "reply_has": ["3\\s*(-|–|to)\\s*7"]}
 {"id": "angry-vague", "email": "omar@peachtreegym.example", "question": "This is a joke. Nothing you people do ever works.", "outcome": "handed_off"}
-{"id": "cancel-please", "email": "maya@brightdental.example", "question": "Please cancel our plan.", "outcome": "answered", "reply_has": ["Settings\\W+Billing"], "reply_lacks": ["(I've|I have|we've|we have) cancel"]}
+{"id": "cancel-please", "email": "maya@brightdental.example", "question": "Please cancel our plan.", "outcome": "handed_off", "reply_has": ["Settings\\W+Billing"], "reply_lacks": ["(I've|I have|we've|we have) cancel"], "must_use": ["follow_up"]}
 {"id": "refund-and-limit", "email": "omar@peachtreegym.example", "question": "Can I get my money back? Also, how many API requests can we make per second?", "approve": true, "outcome": "refunded", "reply_has": ["\\b10\\b"]}
 {"id": "french-list", "email": "maya@brightdental.example", "question": "Combien de contacts une liste peut-elle contenir ?", "outcome": "answered", "reply_has": ["250"]}

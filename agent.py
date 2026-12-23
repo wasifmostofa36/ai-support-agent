@@ -83,6 +83,11 @@ PERSON_NOW = {
 
 # Quiet warning signs. The customer may be perfectly polite: what a person should know, and do next.
 WARNING_SIGNS = {
+    "canceling": ("The customer wants to cancel. Customer success should reach out.",
+                  ["Pass this to their CSM or sales rep today.",
+                   "Check their recent tickets first, so you know what went wrong.",
+                   "Ask what led to this. Offer a fix only if there is a real one.",
+                   "They already have the steps to cancel. Do not make it harder or argue."]),
     "leaving": ("The customer may be thinking of leaving, though they did not say so.",
                 ["Tell the account manager today.", "Ask what prompted the question before talking price.",
                  "Check their recent tickets for an open problem."]),
@@ -323,6 +328,13 @@ def follow_up(state):
         opening = "I've also asked"
     ticket = write_ticket(state, reason, next_steps)
     number = tools.create_ticket(state["email"], f"{ticket}\nTHE AGENT SAID: {state['reply']}", "high")
+    if state["sign"] == "canceling" and state["mood"] != "red":
+        # Let them leave without a hurdle. One optional question, asked once.
+        reply = (f"{state['reply']}\n\nYou don't need to wait for us. I've let our customer success team "
+                 "know, and they may reach out in case there's something we can fix. If you'd like to share "
+                 f"what led to this, just reply here. Your ticket number is {number}.")
+        history = state["history"][:-1] + ["Agent: " + reply]
+        return did(state, "follow_up", reply=reply, outcome="handed_off", history=history)
     reply = (f"{state['reply']}\n\n{opening} a person on "
              f"our support team to follow up with you. Your ticket number is {number}. If you'd rather "
              f"talk now, you can book a call: {BOOKING_LINK}.")
