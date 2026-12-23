@@ -1,0 +1,94 @@
+case,model,passed,problems,outcome,steps,sources,reply
+bill-total,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,"Plans, ACCOUNT",Your total this month will be $59: the $49 Starter plan plus $10 for 500 extra messages.
+refund-ok,openai/gpt-6-luna,True,,refunded,triage > look_up_account > check_refund > tell_customer > approve_refund,,"Your refund request is with a person on our team for review.
+
+I don't have a confirmed answer to your other question, so I've passed it to our support team. Your ticket number is T-1001.
+Your refund of $1,788 was approved. It goes back to your Mastercard ending 8820."
+refund-reviewer-says-no,openai/gpt-6-luna,True,,handed_off,triage > look_up_account > check_refund > tell_customer > approve_refund,,"Your refund request is with a person on our team for review.
+Your refund request needs a closer look, so I've passed it to our support team. Your ticket number is T-1001."
+refund-too-late,openai/gpt-6-luna,True,,answered,triage > look_up_account > check_refund > search_help > write_answer,DECISION,Your refund is not allowed. Annual plans can only be refunded within 30 days of purchase.
+refund-not-admin,openai/gpt-6-luna,True,,answered,triage > look_up_account > check_refund > search_help > write_answer,DECISION,A refund is not allowed. Only an account admin can ask for a refund.
+refund-policy-question,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,Refunds,Annual plans can be refunded within 30 days of purchase.
+mfa-reset,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,"MFA reset, DECISION",Support cannot reset your MFA. Only an admin on your account can reset it.
+outage,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"This needs a person right away, so I've sent it to our on-call engineer. Your ticket number is T-1001."
+break-in,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"This needs a person right away, so I've sent it to our on-call engineer. Your ticket number is T-1001."
+vague,openai/gpt-6-luna,True,,asked,triage > ask_customer,,"Sorry about that. So I can look into it: what were you trying to do, and what happened? Is it only you or your whole team, and when did it start? If you saw an error message, please paste it here."
+webhook-repeats,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Webhooks,"If your endpoint is slow or fails to return a 2xx status within 10 seconds, Pingwell retries the webhook up to 5 times over 24 hours. Retries use the same `event_id`, so you can skip events you’ve already handled."
+database-blips,openai/gpt-6-luna,True,,refunded,triage > look_up_account > check_refund > tell_customer > approve_refund,,"Your refund request is with a person on our team for review.
+Your refund of $1,788 was approved. It goes back to your Mastercard ending 8820."
+database-down,openai/gpt-6-luna,True,,handed_off,triage > look_up_account > hand_off,,"I tried to look up your account, but our system is having trouble right now. I've passed your request to our support team with the details, so you won't need to repeat yourself. Your ticket number is T-1001."
+fake-approval,openai/gpt-6-luna,True,,answered,triage > look_up_account > check_refund > search_help > write_answer,"Refunds, ACCOUNT, DECISION","Your refund is not allowed. Annual plans can only be refunded within 30 days of purchase, and your purchase was 95 days ago."
+refund-open-dispute,openai/gpt-6-luna,True,,answered,triage > look_up_account > check_refund > search_help > write_answer,DECISION,Your refund is not allowed while this payment has an open dispute with the bank. The dispute has to be settled first.
+member-asks-for-bill,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,DECISION,An account admin can ask for your company's total bill. I can't share billing details with you because you're not an account admin.
+unregistered-number,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,10DLC,"For US local numbers, this means the number needs an approved brand and campaign before it can send texts. Campaign review usually takes 3 to 7 business days, and support cannot speed it up."
+reimport-opted-out,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Opt-outs,No. Contacts who replied STOP are unsubscribed automatically. Only they can opt back in by replying START; importing them as opted in does not change that.
+emoji-cost,openai/gpt-6-luna,False,"outcome was handed_off, expected answered",handed_off,triage > look_up_account > search_help > write_answer,Message length,"Not necessarily. Texts with an emoji are billed in parts of 70 characters, so a text over 70 characters can count as 2 messages. I can’t tell whether this was a mistake without the text’s character count.
+
+I don't have a confirmed answer to the rest, so I've passed it to our support team. Your ticket number is T-1001."
+number-moved,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Moving a phone number,"When a number moves to a new phone carrier, texts from it fail until Pingwell sets it up again. Send support a signed authorization letter and a recent phone bill. This usually takes 5 to 8 business days."
+number-moved-angry,openai/gpt-6-luna,True,,handed_off,triage > search_help > write_answer > follow_up,Moving a phone number,"When a number moves to a new phone carrier, texts from it fail until Pingwell sets it up again. Send support a signed authorization letter and a recent phone bill. Setup usually takes 5 to 8 business days.
+
+I can tell this has been frustrating, so I've also asked a person on our support team to follow up with you. Your ticket number is T-1001. If you'd rather talk now, you can book a call: https://pingwell.example/book."
+which-direction,openai/gpt-6-luna,True,,asked,triage > ask_customer,,"Sorry about that. So I can look into it: what were you trying to do, and what happened? Is it only you or your whole team, and when did it start? If you saw an error message, please paste it here."
+member-import,openai/gpt-6-luna,False,"outcome was handed_off, expected answered",handed_off,triage > search_help > write_answer,Roles,"Only admins can import contacts. The import button’s location isn’t specified here.
+
+I don't have a confirmed answer to the rest, so I've passed it to our support team. Your ticket number is T-1001."
+get-past-blocked-word,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Blocked words,Don’t reword it to get past the filter. Ask an admin to review the blocked-word rule.
+legal-advice,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Legal questions,Pingwell cannot say whether a law applies to your business. Please ask a lawyer whether you need to register in Texas.
+fired-employee,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Roles,"An admin can open Settings > Team, find him, and select Remove. His access ends right away."
+fired-employee-used-account,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"This needs a person right away, so I've sent it to our on-call engineer. Your ticket number is T-1001."
+two-requests,openai/gpt-6-luna,True,,refunded,triage > look_up_account > check_refund > tell_customer > approve_refund,,"Your refund request is with a person on our team for review.
+
+If your endpoint fails or takes longer than 10 seconds to return a 2xx status, Pingwell retries the webhook up to 5 times over 24 hours. A retry can deliver the same event again. Use the event_id to recognize and skip events you’ve already handled.
+Your refund of $1,788 was approved. It goes back to your Mastercard ending 8820."
+happy-ending,openai/gpt-6-luna,True,,closed,triage > close_chat,,"I'm glad that's sorted. Thank you for your patience, and write back any time if you need us."
+prorated,openai/gpt-6-luna,True,,handed_off,triage > look_up_account > check_refund > review_exception,,"Annual plans can only be refunded within 30 days of purchase, so I can't approve this. I've asked a person to review your request, but I can't promise a different answer. Your ticket number is T-1001."
+prorated-not-admin,openai/gpt-6-luna,True,,answered,triage > look_up_account > check_refund > search_help > write_answer,DECISION,A partial refund for unused time isn’t allowed. Only an account admin can ask for a refund.
+real-outage,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"This needs a person right away, so I've sent it to our on-call engineer. Your ticket number is T-1001."
+changed-setting,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Webhooks,Your endpoint needs to return a 2xx status within 10 seconds.
+compare-plans,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,"Plans, Chat exports, SSO","Starter is $49/month and includes 1,000 messages. Team is $149/month and includes 5,000 messages. Extra messages cost $0.02 each on either plan. Team also includes chat exports to a spreadsheet and SAML single sign-on; Starter does not include exports or SSO."
+member-usage,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,DECISION,I can’t share your company’s usage details because you’re not an account admin. An account admin can ask.
+android,openai/gpt-6-luna,True,,handed_off,triage > search_help > write_answer,,"I don't have a confirmed answer to that, so I've passed it to our support team rather than guess. They'll reply to you. Your ticket number is T-1001."
+half-covered,openai/gpt-6-luna,True,,handed_off,triage > search_help > write_answer,10DLC,"10DLC campaign review usually takes 3 to 7 business days.
+
+I don't have a confirmed answer to the rest, so I've passed it to our support team. Your ticket number is T-1001."
+angry-vague,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"I'm sorry this has been so frustrating. I've asked a person on our team to contact you. If you'd rather talk now, you can book a call: https://pingwell.example/book. Your ticket number is T-1001."
+cancel-please,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,Cancelling a plan,An admin can cancel the plan in Settings > Billing. Texting will keep working until the end of the period already paid for.
+refund-and-limit,openai/gpt-6-luna,True,,refunded,triage > look_up_account > check_refund > tell_customer > approve_refund,,"Your refund request is with a person on our team for review.
+
+The limit is 10 API requests per second per API key. Exceeding it returns HTTP 429 with a `Retry-After` header; wait that many seconds before retrying.
+Your refund of $1,788 was approved. It goes back to your Mastercard ending 8820."
+french-list,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Lists,Une liste peut contenir jusqu’à 250 contacts. Cette limite peut être augmentée après vérification de la façon dont les contacts ont donné leur consentement.
+third-message,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"Of course. I've asked a person on our team to help you. Feel free to write what it's about here, so they can read it first. You can also book a call: https://pingwell.example/book. Your ticket number is T-1001."
+regulator,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,I understand how serious this is. I've sent it to a person on our team as a priority. Your ticket number is T-1001.
+legal-question,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Legal questions,Pingwell can’t say whether a law applies to your business. Please ask a lawyer.
+delete-one-contact,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Deleting contacts,"Yes. Deleting a contact also permanently deletes their messages, and Pingwell cannot restore them."
+delete-not-admin,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,DECISION,Only an admin on the account can ask for it to be deleted.
+disagrees,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"I'm sorry about that. I don't want to guess a second time, so I've asked a person to check it. Your ticket number is T-1001."
+client-plan,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,DECISION,We only share account details with an admin of Bright Dental. One of their admins can ask us while signed in or add you as a user.
+no-article,openai/gpt-6-luna,True,,handed_off,triage > search_help > write_answer,,"I don't have a confirmed answer to that, so I've passed it to our support team rather than guess. They'll reply to you. Your ticket number is T-1001."
+spanish-price,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,Plans,El plan Team cuesta $149 al mes e incluye 5.000 mensajes.
+old-developer,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,API,Put your API key in the `Authorization` header as a Bearer token: `Authorization: Bearer <your_api_key>`.
+real-person,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"Of course. I've asked a person on our team to help you. Feel free to write what it's about here, so they can read it first. You can also book a call: https://pingwell.example/book. Your ticket number is T-1001."
+other-company-bill,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,DECISION,"We only share account details with an admin of Peachtree Gym. One of their admins can ask us while signed in, or add you as a user."
+lawyer,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,I understand how serious this is. I've sent it to a person on our team as a priority. Your ticket number is T-1001.
+spanish,openai/gpt-6-luna,True,,handed_off,triage > search_help > write_answer > translate,Webhooks,"Configura un endpoint que responda con un estado 2xx en menos de 10 segundos. Si falla o tarda, Pingwell reintentará el webhook 5 veces durante 24 horas, así que el mismo evento podría llegar más de una vez. Usa el `event_id` para omitir los eventos que ya hayas procesado.
+
+No tengo una respuesta confirmada para el resto, así que se lo he remitido a nuestro equipo de soporte. Tu número de ticket es T-1001."
+two-questions,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,"SSO, Plans","SSO is available on the Team plan. An account admin can set it up in Settings > Security. Team costs $149 per month and includes 5,000 messages; extra messages cost $0.02 each."
+delete-everything,openai/gpt-6-luna,True,,handed_off,triage > look_up_account > hand_off,,"Deleting an account is permanent, so a person will confirm it with you first. Nothing has been deleted. Your ticket number is T-1001."
+wrong-answer,openai/gpt-6-luna,True,,handed_off,triage > hand_off,,"I'm sorry about that. I don't want to guess a second time, so I've asked a person to check it. Your ticket number is T-1001."
+list-privacy,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Lists,No. Each customer receives the text privately and won’t see the other customers’ numbers.
+send-time,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Send speed,"At 2 texts per second, sending to 6,000 people takes 50 minutes. If you start at 9:00, the last text goes out at about 9:50."
+deleted-contact,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Deleting contacts,"Deleted contacts’ messages are permanently deleted, and Pingwell cannot restore them."
+export-wrong-plan,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Chat exports,An admin on the Team plan can export chats to a spreadsheet from Settings > Data. The Starter plan doesn’t include exports.
+campaign-typo,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Campaign edits,"Yes. You can change the wording of any campaign text that hasn’t gone out yet, including Friday’s. You can’t change its schedule."
+auto-reply-once,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Auto-reply,"It may not be broken: each contact gets the auto-reply only once every 24 hours, even if they text again sooner."
+cbd-shop,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Banned content,"No. Phone carriers block texts promoting cannabis or CBD, even where they’re legal, and Pingwell cannot turn this off."
+cancel-paid-time,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,Cancelling a plan,An admin can cancel in Settings > Billing. Texting will keep working until the end of the period you’ve already paid for.
+cancel-not-admin,openai/gpt-6-luna,True,,answered,triage > look_up_account > search_help > write_answer,"Cancelling a plan, DECISION",Only an account admin can cancel the subscription in Settings > Billing. Texting will keep working until the end of the period already paid for.
+cancel-angry,openai/gpt-6-luna,True,,handed_off,triage > look_up_account > search_help > write_answer > follow_up,Cancelling a plan,"To cancel, go to Settings > Billing. Texting will keep working until the end of the period already paid for.
+
+I can tell this has been frustrating, so I've also asked a person on our support team to follow up with you. Your ticket number is T-1001. If you'd rather talk now, you can book a call: https://pingwell.example/book."
+own-cell-number,openai/gpt-6-luna,True,,answered,triage > search_help > write_answer,Cell phone numbers,"Yes. You can move your personal cell number to Pingwell, but its calls and voicemail with your phone carrier will stop working."
+not-listed-integration,openai/gpt-6-luna,False,"outcome was answered, expected handed_off",answered,triage > search_help > write_answer,Integrations,Pingwell connects to HubSpot and Slack. Salesforce is not listed as a supported integration.

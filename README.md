@@ -44,18 +44,20 @@ Scored on written test conversations with a real model (`openai/gpt-6-luna`), on
 | Same version | 12 cases on new topics | 12 |
 | Same version | 7 cases needing judgment | 2 |
 | After adding the source rule | 10 new cases | 8 |
-| **Final version** | **8 cases written after the last fix** | **8** |
-| **Final version** | **All 62 earlier cases** | **61** |
+| After cutting needless tickets | 8 new cases | 8 |
+| Same version | All 62 earlier cases | 61 |
+| **Published version** | **All 70 cases** | **67** |
 
-The agent was fixed using the earlier cases, so the 8 new ones are the fairer check of the final version. It is a small set. When a rule changed, such as "open a ticket instead of offering to find out", I updated the expected result for the cases it affected.
+The rows marked "new" are the fairest check, because the agent hadn't been adjusted for those messages. These are small sets. When a rule changed, such as "open a ticket instead of offering to find out", I updated the expected result for the cases it affected.
+
+The published version adds privacy and crash fixes found in a final review. Two cases that had passed the run before failed in this one. In both, the agent gave a correct answer, then opened a ticket it didn't need.
 
 ## What I learned
 
 - **Read the failures, not just the score.** The first version paged the on-call engineer for ordinary questions. Adding the question I'd teach a new rep, "did anything change right before it broke?", fixed that without missing the real emergencies in the test set.
 - **A perfect score can mean the test is too easy.** After 29 of 29, the agent passed only 2 of 7 harder messages. It even offered to help find another company's bill.
 - **Safer can also mean more annoying.** Requiring sources stopped the guessing, but at first it opened tickets for questions the agent had already answered. Fixing that took another round.
-
-- **Get a second reviewer.** With 69 of 70 cases passing, an independent review still found that a non-admin asking for a refund could expose their company's payment details to the AI. I fixed it and added a test.
+- **Get a second reviewer.** When 69 of 70 cases were passing, a separate review still found that a non-admin asking for a refund could expose their company's payment details to the AI. I fixed it and added a test.
 
 ## Try it
 
@@ -79,9 +81,10 @@ python run_evals.py              # all 70 cases, about 10 minutes
 
 ## Known limits
 
-- One test still fails. Asked about an integration that isn't in the help center, the agent says it isn't listed instead of opening a ticket.
+- Three of the 70 cases fail in the published run. Twice, the agent answered correctly but also opened a needless ticket. Once, asked about an integration that isn't in the help center, it said so instead of opening a ticket.
+- A pass doesn't mean the reply was perfect. In `refund-ok`, the refund went through correctly, but the agent also opened a ticket for a second question the customer never asked. The test doesn't check for that yet.
 - A real source doesn't prove the AI read it correctly.
-- Scores come from single runs, and AI answers vary.
+- Scores come from single runs, and AI answers vary from run to run.
 - It answers a refund request plus one other question. In other combinations, a second question can be missed, especially when the first one is refused.
 - The refund reviewer types a name. There is no real login behind it.
 - I haven't tested it against someone determined to trick the AI.
