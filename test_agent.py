@@ -391,6 +391,7 @@ class QuietSigns(Base):
             self.send("Why is this number wrong? My VP is asking.")
         self.assertEqual(len(tools.tickets), 1)
         self.assertIn("WARNING SIGN", tools.tickets[0]["summary"])
+        self.assertEqual(tools.tickets[0]["priority"], "high")
 
     def test_a_sign_never_changes_what_is_allowed(self):
         self.sorted_like("refund", "billing", "green", sign="leaving")

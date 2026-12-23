@@ -408,7 +408,8 @@ def gap_ticket(state, what):
     """Nobody has written this answer yet, so ask a person and flag the missing article."""
     return tools.create_ticket(state["email"], write_ticket(
         state, f"The help center does not answer this: {what}",
-        ["Find the right answer and reply to the customer.", "Add it to the help center."]), "normal")
+        ["Find the right answer and reply to the customer.", "Add it to the help center."]),
+        "high" if state["sign"] else "normal")
 
 
 def build_agent(model):

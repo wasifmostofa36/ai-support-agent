@@ -1,5 +1,6 @@
 results/*
 !results/published.csv
+!results/model-comparison.csv
 __pycache__/
 .venv/
 .env
