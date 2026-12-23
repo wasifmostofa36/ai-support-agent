@@ -372,6 +372,25 @@ class QuietSigns(Base):
         self.assertEqual(result["reply"].count("?"), 0)  # an invitation to explain, not a hurdle
         self.assertIn("CSM", tools.tickets[0]["summary"])
 
+    def test_canceling_customer_is_not_asked_why_twice(self):
+        self.sorted_like("question", "billing", "green", ["Cancelling a plan"], sign="canceling")
+        self.send("Please cancel our plan.")
+        second = self.send("Mostly the price.")  # same conversation
+        self.assertNotIn("what led to this", second["reply"])
+        self.assertIn("Thanks for telling us", second["reply"])
+
+    def test_approved_refund_still_reports_the_sign(self):
+        self.sorted_like("refund", "billing", "green", sign="canceling")
+        self.send("Cancel us and refund me.")
+        self.assertEqual(self.decide(True)["outcome"], "refunded")
+        self.assertEqual(len(tools.tickets), 1)
+        self.assertIn("WARNING SIGN", tools.tickets[0]["summary"])
+
+    def test_offline_demo_cancels_calmly(self):
+        result = self.send("Please cancel our plan.")
+        self.assertIn("don't need to wait", result["reply"])
+        self.assertNotIn("frustrating", result["reply"])
+
     def test_angry_and_canceling_gets_one_follow_up(self):
         self.sorted_like("question", "billing", "red", ["Cancelling a plan"], sign="canceling")
         self.assertIn("frustrating", self.send("Cancel our plan. I'm done.")["reply"])

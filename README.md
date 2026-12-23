@@ -9,7 +9,7 @@ Pingwell is a made-up business texting company. All accounts, payments and ticke
 - **No source, no answer.** Every answer the AI writes to a question must name the help article, account record or rule it came from. Code checks that the agent was really given that source. If not, it opens a ticket.
 - **People approve refunds.** The agent checks the rules, then stops and shows a reviewer the amount, card, dispute status and history. No money moves until a named person says yes.
 - **Knows when to step aside.** Outages, break-ins, legal threats and disputed answers go to a person with a short brief, so the customer doesn't start over.
-- **Notices quiet warning signs.** A polite customer can still be about to leave. If someone hints at leaving, keeps coming back about the same thing or is under pressure from a boss, they get their answer and a person follows up.
+- **Notices quiet warning signs.** A polite customer can still be about to leave. If someone hints at leaving, keeps coming back about the same thing or is under pressure from a boss, they get an answer when there is one, and a person follows up.
 - **Makes canceling easy.** Customers get the steps right away. Customer success hears about it at the same time, without holding them up.
 - **Private by design.** Only admins can see billing. For anyone else, code removes the company's record before the AI writes its answer, so the AI has no numbers to leak.
 - **Handles failure.** If the account lookup fails three times, or the AI service is down, the customer is told and a ticket opens.
@@ -38,9 +38,9 @@ flowchart TD
 
 ## Results
 
-Scored on written test conversations with a real model (`openai/gpt-6-luna`), one run per score.
-
 ### Building it
+
+Scored on written test conversations with a real model (`openai/gpt-6-luna`), one run per score.
 
 | Stage | Test set | Passed |
 |---|---|---|
@@ -68,20 +68,22 @@ I ran the same 70 tests on four low-cost models, three times each. I set the ord
 | `deepseek-v4.1-flash-1214` | 202 | 3 | 2 | $0.13 |
 | `claude-haiku-5.5` | 198 | 2 | 10 | $0.34 |
 
-This couldn't settle it. Every missed handoff came from the same question, and all four models caught every outage, break-in, legal threat and request for a person. The tests were too easy on the thing that mattered most.
+These tests couldn't separate the models. Every missed handoff came from the same question, and all four caught every outage, break-in, legal threat and request for a person in these 70 tests.
 
-So I wrote 19 harder ones: 11 polite messages that need a person, such as "Please confirm the exact date our current contract term ends", and 8 look-alikes that don't. Before running them, I decided one missed handoff counts as much as 15 needless tickets.
+So I wrote 19 harder ones: 11 polite messages that need a person, such as "Please confirm the exact date our current contract term ends", and 8 that sound similar but don't. Before running them, I decided one missed handoff counts as much as 15 needless tickets.
 
-| Model | Caught before the new rule | Caught after | Look-alikes left alone, after |
+| Model | Reached a person, before the new rule | Reached a person, after | Similar messages left alone, after |
 |---|---|---|---|
 | **`gpt-6-luna`** | 6 of 11 | **33 of 33** | 24 of 24 |
 | `mistral-5-flash` | 4 of 11 | **33 of 33** | 24 of 24 |
 | `deepseek-v4.1-flash-1214` | 5 of 11 | 29 of 33 | 24 of 24 |
 | `claude-haiku-5.5` | 4 of 11 | 29 of 33 | 24 of 24 |
 
-"Before" is one run and "after" is three. The new rule didn't hurt the original 70 tests: the four models passed 67 or 68.
+"Before" is one run and "after" is three. "Reached a person" means a ticket opened, not that the agent named the warning sign. For `gpt-6-luna`, 18 of the 33 were ordinary "I don't have a confirmed answer" tickets. The gap between models came from two of the 11 messages. On the other nine, every model scored 27 of 27.
 
-**I kept `gpt-6-luna`.** It tied with `mistral-5-flash` on missed handoffs and needless tickets in this round, and cost a little less ($0.25 against $0.30 per 1,000 chats). It's a narrow win, and the instructions were written on that model, so it had a head start.
+The new rule didn't hurt the original 70 tests: the four models passed 67 or 68.
+
+**I kept `gpt-6-luna`.** Across the 19 new tests and a rerun of the original 70, it tied with `mistral-5-flash` on missed handoffs and needless tickets, and cost a little less ($0.25 against $0.30 per 1,000 chats). It's a narrow win, and the instructions were written and adjusted using that model, which gives it an advantage. Costs are higher than in the first table because the instructions got longer and the mix of messages changed.
 
 ## What I learned
 
@@ -101,26 +103,29 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-python -m unittest               # 55 free tests, no key needed
+python -m unittest               # 58 free tests, no key needed
 python chat.py --offline         # try it free, with keyword rules in place of the AI
 ```
+
+Offline mode only notices one warning sign: canceling.
 
 To use a real model, set `OPENROUTER_API_KEY` in your terminal, then:
 
 ```
 python chat.py --email omar@peachtreegym.example
-python run_evals.py              # all 89 cases, about 15 minutes
+python run_evals.py              # all 89 cases, about 20 minutes
 python compare_models.py --limit 3   # a quick trial on four models
 ```
 
 ## Known limits
 
 - With the current rules and `gpt-6-luna`, 2 of the original 70 cases fail. Once, it answered correctly but also opened a needless ticket. Once, asked about an integration that isn't in the help center, it said so instead of opening a ticket. All four models failed that second one.
-- I wrote both the warning-sign rule and its tests, so a perfect score there shows the rule works on those messages, not on every customer.
+- I wrote both the warning-sign rule and its tests, so a perfect score there shows those messages reached a person, not that the rule will work for every customer.
+- A calmly worded outage can be missed. When a customer wrote "No rush on this, but none of our appointment reminders went out this morning", `gpt-6-luna` opened an ordinary ticket all three times instead of paging the on-call engineer.
 - It sees one chat at a time. It can't notice three customers reporting the same outage, or a customer's older tickets unless they mention them.
 - When I added the cancellation rule, I changed the expected result for three older tests, before running them.
-- After the last run, I raised the priority of tickets that show a warning sign but have no answer. That doesn't change what the tests check.
-- A pass doesn't mean the reply was perfect. In `refund-ok`, the refund went through correctly, but the agent also opened a ticket for a second question the customer never asked. The test doesn't check for that yet.
+- After the last run, I made three small changes that haven't been scored with a real model: warning-sign tickets with no answer are now high priority, a refund no longer hides a warning sign from the team, and a customer who has already explained why they're canceling isn't asked again.
+- A pass doesn't mean the reply was perfect. In some runs of `refund-ok`, the refund went through correctly, but the agent also opened a ticket for a second question the customer never asked. The test doesn't check for that yet.
 - A real source doesn't prove the AI read it correctly.
 - AI answers vary from run to run. Small gaps between models could be luck.
 - It answers a refund request plus one other question. In other combinations, a second question can be missed, especially when the first one is refused.
@@ -140,7 +145,7 @@ python compare_models.py --limit 3   # a quick trial on four models
 | `run_evals.py`, `cases/` | Scoring and the 89 test conversations |
 | `compare_models.py` | Runs the tests on several models and compares them |
 | `results/published.csv` | Every reply from the first published run |
-| `results/model-comparison.csv` | Every reply from the model comparison |
+| `results/model-comparison.csv` | Every reply from the model comparison, four sets of runs in one file |
 | `test_agent.py` | Free offline tests |
 
 ## About this project

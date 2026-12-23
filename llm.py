@@ -165,12 +165,14 @@ class OfflineModel:
 
     def triage(self, question, history):
         q = question.lower()
-        mood = ("red" if any(w in q for w in ("furious", "ridiculous", "cancel", "unacceptable", "worst", "fed up"))
+        mood = ("red" if any(w in q for w in ("furious", "ridiculous", "unacceptable", "worst", "fed up"))
                 else "yellow" if any(w in q for w in ("frustrat", "still", "again", "worried"))
                 else "green")
         intent, category = self.sort(q)
         also_asked = question.split("Also, ", 1)[1] if intent == "refund" and "Also, " in question else ""
-        return sorted_as(intent, category, mood, also_asked=also_asked)
+        canceling = "cancel" in q
+        return sorted_as(intent, category, mood, ["Cancelling a plan"] if canceling else [], also_asked=also_asked,
+                         sign="canceling" if canceling else "")
 
     def sort(self, q):
 
@@ -197,6 +199,8 @@ class OfflineModel:
             return "refund_exception", "billing"
         if has("money back", "refund me", "want a refund", "refund my"):
             return "refund", "billing"
+        if has("cancel"):
+            return "question", "billing"
         if len(q.split()) <= 4:
             return "unclear", "other"
         for category, options in {"billing": ("bill", "plan", "cost", "refund", "charge"),

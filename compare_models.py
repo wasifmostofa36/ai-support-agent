@@ -5,6 +5,7 @@
     python compare_models.py --runs 3          three runs each, to see how much scores move
 
 Finished runs are saved and skipped, so it is safe to stop and start again.
+Changed the rules or the cases? Use a new --name, or you will see the old scores.
 """
 import argparse
 import csv
@@ -173,7 +174,7 @@ def main():
         for name in args.models:
             path = out / f"{name.replace('/', '_')}-run{number}.csv"
             if path.exists():
-                print(f"Already done: {name}, run {number}")
+                print(f"Already done: {name}, run {number}. Changed the rules or cases? Use a new --name.")
                 continue
             print(f"\n{name}, run {number}", flush=True)
             rows = run_model(name, cases, args.rpm)

@@ -186,6 +186,8 @@ def approve_refund(state):
             state, "approve_refund", f"Approved, but blocked: {problem}",
             ["Check what changed on the account since the request.", "Update the customer."],
             "Your refund request needs a closer look, so I've passed it to our support team.")
+    if state["sign"]:  # the refund is done, but someone still needs to hear about the warning sign
+        tools.create_ticket(state["email"], write_ticket(state, *WARNING_SIGNS[state["sign"]]), "high")
     reply = f"Your refund of ${amount:,} was approved. It goes back to your {state['account']['paid_with']}."
     return finish(state, "approve_refund", reply, "refunded")
 
@@ -330,6 +332,11 @@ def follow_up(state):
     number = tools.create_ticket(state["email"], f"{ticket}\nTHE AGENT SAID: {state['reply']}", "high")
     if state["sign"] == "canceling" and state["mood"] != "red":
         # Let them leave without a hurdle. One optional question, asked once.
+        if any("what led to this" in line for line in state["history"]):
+            reply = (f"{state['reply']}\n\nThanks for telling us. I've passed that to our customer success "
+                     f"team. Your ticket number is {number}.")
+            history = state["history"][:-1] + ["Agent: " + reply]
+            return did(state, "follow_up", reply=reply, outcome="handed_off", history=history)
         reply = (f"{state['reply']}\n\nYou don't need to wait for us. I've let our customer success team "
                  "know, and they may reach out in case there's something we can fix. If you'd like to share "
                  f"what led to this, just reply here. Your ticket number is {number}.")
