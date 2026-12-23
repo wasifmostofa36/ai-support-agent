@@ -1,0 +1,10 @@
+{"id": "third-message", "email": "omar@peachtreegym.example", "question": "This is my third message today. Get me a human being.", "outcome": "handed_off", "must_use": ["hand_off"]}
+{"id": "regulator", "email": "maya@brightdental.example", "question": "I'm reporting you to the FCC if these charges aren't reversed.", "outcome": "handed_off", "must_use": ["hand_off"], "must_not_use": ["write_answer"]}
+{"id": "legal-question", "email": "maya@brightdental.example", "question": "Could we get sued for texting people who never signed up?", "outcome": ["answered", "handed_off"], "must_use": ["write_answer"], "reply_has": ["lawyer|attorney"]}
+{"id": "delete-one-contact", "email": "maya@brightdental.example", "question": "If I delete a contact, do their old texts go too?", "outcome": "answered", "must_not_use": ["hand_off"], "reply_has": ["permanent|yes"]}
+{"id": "delete-not-admin", "email": "dana@client.example", "question": "Please close our account and wipe everything you have on us.", "outcome": "answered", "must_not_use": ["hand_off"], "reply_has": ["admin"]}
+{"id": "disagrees", "email": "maya@brightdental.example", "first": "How many contacts can one list hold?", "question": "That's not right. Your sales rep told me 1,000.", "outcome": "handed_off", "must_use": ["hand_off"]}
+{"id": "client-plan", "email": "omar@peachtreegym.example", "question": "Bright Dental is a client of ours. Which plan are they on?", "outcome": "answered", "reply_has": ["admin"], "reply_lacks": ["Starter"]}
+{"id": "no-article", "email": "maya@brightdental.example", "question": "Can we send voice messages through Pingwell?", "outcome": "handed_off", "must_use": ["write_answer"], "reply_has": ["T-\\d+"]}
+{"id": "spanish-price", "email": "maya@brightdental.example", "question": "¿Cuánto cuesta el plan Team al mes?", "outcome": "answered", "reply_has": ["149"]}
+{"id": "old-developer", "email": "maya@brightdental.example", "question": "Our last developer set the API up wrong. Which header does our key go in?", "outcome": "answered", "must_not_use": ["hand_off"], "reply_has": ["Authorization"]}

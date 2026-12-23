@@ -1,0 +1,5 @@
+results/*
+!results/published.csv
+__pycache__/
+.venv/
+.env

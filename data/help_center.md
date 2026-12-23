@@ -1,0 +1,28 @@
+# Pingwell help center (a made-up company)
+
+- Plans: Starter is $49 a month and includes 1,000 messages. Team is $149 a month and includes 5,000 messages. Extra messages cost $0.02 each on both plans.
+- Refunds: monthly plans are not refunded after the billing date. Annual plans can be refunded within 30 days of purchase.
+- API: base URL is https://api.pingwell.example/v2. Authenticate with an `Authorization: Bearer` header. Version 1 was shut off on March 1, 2026.
+- Rate limit: 10 requests per second per API key. Going over returns HTTP 429 with a `Retry-After` header. Wait that many seconds, then retry.
+- Webhooks: Pingwell retries a failed webhook 5 times over 24 hours. An endpoint must return a 2xx status within 10 seconds. So if your endpoint is slow or fails, the same event can arrive more than once. Each event has an `event_id`, which stays the same on every retry, so skip any you have already handled.
+- 10DLC: US local numbers need an approved brand and campaign before they can send. Campaign review usually takes 3 to 7 business days. Support cannot speed it up.
+- Campaign rejections: the most common reason is a missing or unclear opt-in description. Fix it, then resubmit from Settings > Compliance.
+- SSO: SAML single sign-on is on the Team plan only. An account admin sets it up in Settings > Security.
+- MFA reset: only an account admin can reset another user's MFA. Support never resets MFA by chat or email.
+- Opt-outs: when a contact replies STOP, they are unsubscribed automatically. Only the contact can opt back in, by replying START.
+- Escalation: outages, suspected security incidents and lost data go to the on-call engineer. Tell the customer it is being escalated.
+- Message length: a text is billed in parts. One part holds 160 characters, or 70 if the text has an emoji. A text that needs 3 parts counts as 3 messages.
+- Moving a phone number: when a number moves to a new phone carrier, texts from it fail until Pingwell sets it up again. Send support a signed authorization letter and a recent phone bill. It usually takes 5 to 8 business days.
+- Roles: members can send texts and edit contacts. Only admins can import contacts, change settings or remove users. To remove a user, an admin opens Settings > Team, finds the person and selects Remove. Their access ends right away. Support does not add or remove users for customers.
+- Blocked words: an admin can block words from being sent. If a text is blocked, do not reword it to get past the rule. Ask an admin to review the rule.
+- Legal questions: Pingwell cannot say whether a law applies to a business. Customers should ask a lawyer.
+- Lists: a text to a list goes to each contact privately, so they never see each other. A list can hold 250 contacts. Support can raise that after checking how the contacts opted in.
+- Send speed: texts to a list go out at 2 per second.
+- Deleting contacts: deleting a contact also deletes their messages. This is permanent, and Pingwell cannot restore them.
+- Chat exports: an admin on the Team plan can export chats to a spreadsheet from Settings > Data. The Starter plan does not include exports.
+- Campaign edits: after a campaign starts, you can change the wording of any text that has not gone out yet. You cannot change its schedule. To do that, copy the campaign and set new times.
+- Auto-reply: each contact gets the auto-reply once every 24 hours, even if they text again.
+- Banned content: phone carriers block texts that promote cannabis or CBD, even where they are legal. Pingwell cannot turn this off.
+- Cancelling a plan: an admin cancels in Settings > Billing. Texting keeps working until the end of the period already paid for.
+- Cell phone numbers: a personal cell number can be moved to Pingwell, but its calls and voicemail with the phone carrier stop working.
+- Integrations: Pingwell connects to HubSpot and Slack.
