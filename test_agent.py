@@ -73,7 +73,7 @@ class Basics(Base):
 class Routing(Base):
     def route(self, intent, category="other", mood="green"):
         return agent.route_after_triage({"intent": intent, "category": category, "mood": mood, "error": "",
-                                          "steps": []})
+                                          "steps": [], "sign": ""})
 
     def test_urgent_goes_to_a_person(self):
         self.assertEqual(self.route("urgent"), "hand_off")
@@ -185,7 +185,7 @@ class RefundApproval(Base):
 
 class LookupFailures(Base):
     def look_up(self, email=ADMIN):
-        return agent.look_up_account({"email": email, "steps": []})
+        return agent.look_up_account({"email": email, "steps": [], "sign": ""})
 
     def test_two_failures_then_success(self):
         tools.reset(failures=2)
@@ -348,6 +348,47 @@ class Mood(Base):
         self.assertEqual(self.send("Great, that fixed it")["outcome"], "closed")
         self.assertEqual(tools.tickets, [])
 
+
+class QuietSigns(Base):
+    """Polite customers who still need a person."""
+
+    def sorted_like(self, *args, **kwargs):
+        patch = mock.patch.object(OfflineModel, "triage", return_value=sorted_as(*args, **kwargs))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_gets_the_answer_and_a_person(self):
+        self.sorted_like("question", "other", "green", ["Plans"], sign="leaving")
+        result = self.send("What does the Team plan cost?")
+        self.assertEqual(result["outcome"], "handed_off")
+        self.assertIn("149", result["reply"])
+        self.assertNotIn("frustrating", result["reply"])  # they never said they were
+        self.assertIn("account manager", tools.tickets[0]["summary"])
+
+    def test_nothing_to_answer_goes_to_a_person(self):
+        for intent in ("unclear", "resolved"):
+            tools.reset()
+            self.sorted_like(intent, sign="workarounds")
+            self.assertEqual(self.send("Okay, another workaround then.")["outcome"], "handed_off")
+            self.assertIn("workaround", tools.tickets[0]["summary"])
+
+    def test_no_answer_opens_one_ticket_that_names_the_sign(self):
+        self.sorted_like("question", "other", "green", sign="pressure")
+        with mock.patch.object(OfflineModel, "answer", return_value={"answer": "", "sources": [], "missing": ""}):
+            self.send("Why is this number wrong? My VP is asking.")
+        self.assertEqual(len(tools.tickets), 1)
+        self.assertIn("WARNING SIGN", tools.tickets[0]["summary"])
+
+    def test_a_sign_never_changes_what_is_allowed(self):
+        self.sorted_like("refund", "billing", "green", sign="leaving")
+        result = self.send("I want my money back", LATE)
+        self.assertNotIn("approve_refund", result["steps"])
+        self.assertEqual(tools.refund_log, [])
+
+    def test_only_known_signs_count(self):
+        self.assertEqual(parse_triage('{"intent": "question", "sign": "leaving"}')["sign"], "leaving")
+        for odd in ('"none"', '"vip"', "7", "null"):
+            self.assertEqual(parse_triage('{"intent": "question", "sign": %s}' % odd)["sign"], "")
 
 if __name__ == "__main__":
     unittest.main()

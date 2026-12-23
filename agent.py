@@ -20,6 +20,7 @@ class State(TypedDict, total=False):
     intent: str       # what they want. The full list is INTENTS in llm.py
     category: str     # billing, api, compliance, access or other
     mood: str         # green, yellow or red. Can bring in a person, but never changes what is allowed
+    sign: str         # a quiet warning sign, such as "leaving". Like mood, it can only bring in a person
     account: dict     # the account record, once looked up
     topics: list      # help center titles the model picked
     also_asked: str   # a second question that came with a refund request
@@ -80,6 +81,26 @@ PERSON_NOW = {
         "high"),
 }
 
+# Quiet warning signs. The customer may be perfectly polite: what a person should know, and do next.
+WARNING_SIGNS = {
+    "leaving": ("The customer may be thinking of leaving, though they did not say so.",
+                ["Tell the account manager today.", "Ask what prompted the question before talking price.",
+                 "Check their recent tickets for an open problem."]),
+    "repeat_contact": ("The customer keeps having to come back about this.",
+                       ["Read all of their recent tickets together, not just this one.",
+                        "Own it until it is solved. Do not pass it on.",
+                        "Offer a short call to walk through it."]),
+    "workarounds": ("The customer has been given one workaround too many.",
+                    ["List the workarounds they are using.", "Ask engineering about a real fix.",
+                     "Tell the customer what will happen, without promising a date."]),
+    "pressure": ("The customer has a problem and someone is waiting on them for an answer.",
+                 ["Reply before their deadline, even if the answer is not complete.",
+                  "Help them explain it to the person who is asking."]),
+    "exception": ("A loyal customer asked for a small billing exception.",
+                  ["Check how long they have been with us and their payment history.",
+                   "Decide on the exception, and explain why either way."]),
+}
+
 
 # ===================== Routing =====================
 def route_after_triage(state):
@@ -90,6 +111,10 @@ def route_after_triage(state):
     # These should never wait for an AI answer: an outage or break-in, a legal threat, someone who
     # asked for a person, or someone we may already have told something wrong.
     if state["intent"] in PERSON_NOW:
+        return "hand_off"
+
+    # A quiet warning sign with nothing to answer: a list of questions or a cheerful goodbye would miss it.
+    if state["sign"] and state["intent"] in ("unclear", "resolved"):
         return "hand_off"
 
     # Very upset and we can't tell why: a person should ask, not a list of questions from us.
@@ -201,6 +226,7 @@ def write_ticket(state, reason, next_steps):
     return "\n".join([
         f"WHY THIS CAME TO YOU: {reason}",
         f"CUSTOMER MOOD: {state['mood'].upper()}",
+        *([f"WARNING SIGN: {WARNING_SIGNS[state['sign']][0]}"] if state["sign"] else []),
         f"THEY WROTE: {state['question']}",
         f"ACCOUNT: {state['email']}. {known}",
         *([f"EARLIER IN THE CHAT: {' / '.join(state['history'][-4:])}"] if state.get("history") else []),
@@ -228,6 +254,11 @@ def hand_off(state):
         return model_down(state, "hand_off")
     if state["intent"] in PERSON_NOW:
         return open_ticket(state, "hand_off", *PERSON_NOW[state["intent"]])
+    if state["sign"] and state["intent"] in ("unclear", "resolved") and state["mood"] != "red":
+        return open_ticket(
+            state, "hand_off", *WARNING_SIGNS[state["sign"]],
+            "Thanks for telling us. I've asked a person on our team to look at this and follow up with "
+            f"you. If you'd rather talk now, you can book a call: {BOOKING_LINK}.", "high")
     if state["intent"] == "unclear":
         return open_ticket(
             state, "hand_off", "The customer is very upset, and it isn't clear what went wrong.",
@@ -272,9 +303,9 @@ def close_chat(state):
 
 
 def route_after_answer(state):
-    """An angry customer still gets the answer, and a person follows up too."""
+    """Angry, or showing a quiet warning sign: they get the answer, and a person follows up too."""
     if state["outcome"] == "answered":  # the model already wrote this in the customer's language
-        return "follow_up" if state["mood"] == "red" else END
+        return "follow_up" if state["mood"] == "red" or state["sign"] else END
     return route_to_language(state)
 
 
@@ -283,11 +314,16 @@ def route_to_language(state):
 
 
 def follow_up(state):
-    ticket = write_ticket(state, "The customer is very upset, so a person should follow up.",
-                          ["Read the answer they were given (below).", "Reach out personally.",
-                           "Do not promise anything the rules do not allow."])
+    reason, next_steps = "The customer is very upset, so a person should follow up.", [
+        "Read the answer they were given (below).", "Reach out personally.",
+        "Do not promise anything the rules do not allow."]
+    opening = "I can tell this has been frustrating, so I've also asked"
+    if state["mood"] != "red":  # polite on the surface, so don't tell them how they feel
+        reason, next_steps = WARNING_SIGNS[state["sign"]]
+        opening = "I've also asked"
+    ticket = write_ticket(state, reason, next_steps)
     number = tools.create_ticket(state["email"], f"{ticket}\nTHE AGENT SAID: {state['reply']}", "high")
-    reply = (f"{state['reply']}\n\nI can tell this has been frustrating, so I've also asked a person on "
+    reply = (f"{state['reply']}\n\n{opening} a person on "
              f"our support team to follow up with you. Your ticket number is {number}. If you'd rather "
              f"talk now, you can book a call: {BOOKING_LINK}.")
     history = state["history"][:-1] + ["Agent: " + reply]
@@ -450,7 +486,7 @@ def build_agent(model):
 
 def new_message(question, email):
     """Input for one message. Clears everything from the last one except the chat history."""
-    return {"question": question, "email": email, "intent": "", "category": "", "mood": "",
+    return {"question": question, "email": email, "intent": "", "category": "", "mood": "", "sign": "",
             "account": {}, "topics": [], "also_asked": "", "update": "", "language": "English",
             "notes": [], "sources": [], "decision": "", "error": "", "reply": "", "outcome": "",
             "steps": []}
